@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>⚽ Пиано Тренировки</title>
+  <style>
+    :root {
+      --bg:       #09142A;
+      --card:     #102040;
+      --card2:    #162B4E;
+      --green:    #00E676;
+      --green-bg: rgba(0,230,118,0.10);
+      --blue:     #1565C0;
+      --text:     #E8F0FE;
+      --dim:      #7A90B4;
+      --border:   #1E3A5F;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-bottom: 48px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(160deg, #0D1E3A 0%, #0A1628 100%);
+      border-bottom: 2px solid var(--green);
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.6px;
+    }
+    .app-sub {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 3px;
+    }
+
+    /* streak */
+    .streak {
+      background: var(--green);
+      color: #091428;
+      border-radius: 14px;
+      padding: 6px 16px;
+      text-align: center;
+      min-width: 72px;
+    }
+    .streak-n {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .streak-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── SECTION ── */
+    .section { margin: 14px 12px 0; }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── FORM ── */
+    .fg { margin-bottom: 16px; }
+    .fg:last-child { margin-bottom: 0; }
+
+    .lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dim);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input.field {
+      width: 100%;
+      background: var(--card2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input.field:focus { border-color: var(--green); }
+    input.field::placeholder { color: var(--dim); }
+
+    /* button groups */
+    .btn-row { display: flex; gap: 8px; }
+
+    .opt-btn {
+      flex: 1;
+      padding: 13px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card2);
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: center;
+      user-select: none;
+    }
+    .opt-btn.on {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .mood-btn {
+      flex: 1;
+      padding: 13px 4px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card2);
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: center;
+      user-select: none;
+    }
+    .mood-btn .em  { font-size: 26px; display: block; line-height: 1; }
+    .mood-btn .ml  { font-size: 10px; color: var(--dim); display: block; margin-top: 5px; font-weight: 600; }
+    .mood-btn.on {
+      border-color: var(--green);
+      background: var(--green-bg);
+      transform: scale(1.04);
+    }
+    .mood-btn.on .ml { color: var(--green); }
+
+    /* submit */
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      margin-top: 4px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #091428;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.14s, transform 0.1s;
+    }
+    .submit-btn:active { transform: scale(0.985); opacity: 0.88; }
+    .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* settings */
+    .api-connected {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .api-connected.show { display: flex; }
+    .api-check {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .api-change {
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline dotted;
+      padding: 0;
+    }
+    .api-entry { display: none; margin-top: 10px; }
+    .api-entry.show { display: block; }
+    .settings-note {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .settings-toggle {
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 8px 0 2px;
+      display: block;
+      text-decoration: underline dotted;
+    }
+    .settings-toggle.hidden { display: none; }
+
+    /* ── COACH CARD ── */
+    .coach-card {
+      background: linear-gradient(140deg, #0C2040 0%, #112244 100%);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1.5px solid var(--green);
+      display: none;
+    }
+    .coach-card.show { display: block; }
+
+    .coach-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+    .coach-avatar { font-size: 28px; }
+    .coach-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .coach-body {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dim);
+      font-size: 14px;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FEED ── */
+    .session-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    .s-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .s-what {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1;
+    }
+    .s-mood { font-size: 22px; }
+    .s-meta { display: flex; align-items: center; gap: 9px; }
+    .s-dur {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .s-date { font-size: 11px; color: var(--dim); }
+    .s-diff {
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+    }
+    .s-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--dim);
+      font-size: 15px;
+      padding: 2px 4px;
+      line-height: 1;
+      transition: color 0.14s;
+      flex-shrink: 0;
+    }
+    .s-delete:hover { color: #FF5252; }
+
+    .show-all-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: none;
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 9px;
+      transition: border-color 0.14s, color 0.14s;
+    }
+    .show-all-btn:hover { border-color: var(--green); color: var(--green); }
+
+    .clear-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: none;
+      color: var(--dim);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: border-color 0.14s, color 0.14s;
+    }
+    .clear-btn:hover { border-color: #FF5252; color: #FF5252; }
+
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--dim);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 999;
+      transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <div class="app-title">⚽ ПИАНО ТРЕНИРОВКИ</div>
+      <div class="app-sub">Дневникът на Ангел · Bergen Piano FC</div>
+    </div>
+    <div class="streak">
+      <div class="streak-n" id="streakNum">0</div>
+      <div class="streak-lbl">🔥 серия</div>
+    </div>
+  </div>
+</header>
+
+<!-- LOG FORM -->
+<div class="section">
+  <div class="sec-title">📋 Нова тренировка</div>
+  <div class="card">
+
+    <div class="fg">
+      <label class="lbl" for="practiceWhat">Какво тренира?</label>
+      <input id="practiceWhat" class="field" type="text"
+             placeholder="гами, акорди, пиеса…" autocomplete="off">
+    </div>
+
+    <div class="fg">
+      <label class="lbl">Колко дълго?</label>
+      <div class="btn-row" id="durGroup">
+        <button class="opt-btn" data-v="15 мин">15 мин</button>
+        <button class="opt-btn" data-v="30 мин">30 мин</button>
+        <button class="opt-btn" data-v="45 мин">45 мин</button>
+        <button class="opt-btn" data-v="1 час">1 час</button>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="lbl">Как беше?</label>
+      <div class="btn-row" id="moodGroup">
+        <button class="mood-btn" data-v="тежко 😤">
+          <span class="em">😤</span><span class="ml">тежко</span>
+        </button>
+        <button class="mood-btn" data-v="добре 😊">
+          <span class="em">😊</span><span class="ml">добре</span>
+        </button>
+        <button class="mood-btn" data-v="огън 🔥">
+          <span class="em">🔥</span><span class="ml">огън</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="lbl" for="difficulty">Какво още не се получава? <span style="font-weight:400">(по желание)</span></label>
+      <input id="difficulty" class="field" type="text"
+             placeholder="напр. бързи пасажи с дясна ръка…" autocomplete="off">
+    </div>
+
+    <button class="submit-btn" id="saveBtn" onclick="saveSession()">
+      ✔ ЗАПИШИ ТРЕНИРОВКАТА
+    </button>
+
+    <div class="api-connected" id="apiConnected">
+      <span class="api-check">✓ AI треньорът е свързан</span>
+      <button class="api-change" onclick="showApiEntry()">промени</button>
+    </div>
+    <button class="settings-toggle" id="apiToggle" onclick="showApiEntry()">⚙ API ключ за AI треньор</button>
+    <div class="api-entry" id="apiEntry">
+      <input id="apiKeyInput" class="field" type="password"
+             placeholder="sk-ant-api03-…" autocomplete="off">
+      <p class="settings-note">
+        Anthropic API ключ — не се изпраща никъде освен директно до api.anthropic.com.
+        Запазва се само в паметта на браузъра ти.
+      </p>
+      <button class="settings-toggle" style="padding:8px 0 0" onclick="saveApiKey()">Запази ключа</button>
+    </div>
+  </div>
+</div>
+
+<!-- COACH MESSAGE -->
+<div class="section">
+  <div class="sec-title">🏆 Треньорът казва</div>
+  <div class="coach-card" id="coachCard">
+    <div class="coach-top">
+      <span class="coach-avatar">🧑‍💼</span>
+      <span class="coach-name">Coach AI</span>
+    </div>
+    <div class="coach-body" id="coachBody"></div>
+  </div>
+</div>
+
+<!-- SESSION FEED -->
+<div class="section">
+  <div class="sec-title">📅 История</div>
+  <div id="feed"></div>
+  <button class="clear-btn" id="clearBtn" style="display:none" onclick="clearHistory()">
+    🗑 Изчисти историята
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── All declarations first (avoids temporal dead zone errors) ────────────
+  const FEED_LIMIT = 3;
+  let selDur       = null;
+  let selMood      = null;
+  let feedExpanded = false;
+  let _toastTimer;
+
+  // ── Utils ─────────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function isoDate(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // ── localStorage ──────────────────────────────────────────────────────────
+  function getSessions() {
+    try { return JSON.parse(localStorage.getItem('piano_sessions') || '[]'); }
+    catch { return []; }
+  }
+
+  // ── Streak ────────────────────────────────────────────────────────────────
+  function renderStreak() {
+    const sessions = getSessions();
+    if (!sessions.length) { document.getElementById('streakNum').textContent = '0'; return; }
+    const days  = new Set(sessions.map(s => s.date.slice(0, 10)));
+    const today = isoDate(0);
+    const yest  = isoDate(-1);
+    if (!days.has(today) && !days.has(yest)) { document.getElementById('streakNum').textContent = '0'; return; }
+    let streak = 0;
+    let d = days.has(today) ? 0 : -1;
+    while (days.has(isoDate(d))) { streak++; d--; }
+    document.getElementById('streakNum').textContent = streak;
+  }
+
+  // ── Feed ──────────────────────────────────────────────────────────────────
+  function renderFeed() {
+    const sessions = getSessions();
+    const el       = document.getElementById('feed');
+    const clearBtn = document.getElementById('clearBtn');
+
+    if (!sessions.length) {
+      el.innerHTML = '<div class="empty">Здравей, Ангел! Готов ли си за първата тренировка? 🎹⚽</div>';
+      clearBtn.style.display = 'none';
+      feedExpanded = false;
+      return;
+    }
+
+    clearBtn.style.display = 'block';
+    const visible = feedExpanded ? sessions : sessions.slice(0, FEED_LIMIT);
+    const hasMore = sessions.length > FEED_LIMIT;
+
+    el.innerHTML = visible.map(s => {
+      const d  = new Date(s.date);
+      const ds = d.toLocaleDateString('bg-BG', { day:'numeric', month:'short' });
+      const ts = d.toLocaleTimeString('bg-BG', { hour:'2-digit', minute:'2-digit' });
+      const em = s.mood.match(/\S+$/)?.[0] ?? '';
+      return `<div class="session-item">
+        <div class="s-top">
+          <div class="s-what">${esc(s.what)}</div>
+          <div class="s-mood">${em}</div>
+          <button type="button" class="s-delete" title="Изтрий" onclick="deleteSession(${s.id})">🗑</button>
+        </div>
+        <div class="s-meta">
+          <span class="s-dur">⏱ ${s.duration}</span>
+          <span class="s-date">${ds}, ${ts}</span>
+        </div>
+        ${s.difficulty ? `<div class="s-diff">⚠ ${esc(s.difficulty)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    if (hasMore) {
+      const label = feedExpanded ? 'Скрий историята ↑' : `Покажи всички (${sessions.length}) ↓`;
+      el.insertAdjacentHTML('beforeend',
+        `<button type="button" class="show-all-btn" onclick="toggleFeed()">${label}</button>`);
+    }
+  }
+
+  function toggleFeed() {
+    feedExpanded = !feedExpanded;
+    renderFeed();
+  }
+
+  function deleteSession(id) {
+    const updated = getSessions().filter(s => s.id !== id);
+    localStorage.setItem('piano_sessions', JSON.stringify(updated));
+    renderStreak();
+    renderFeed();
+  }
+
+  function clearHistory() {
+    if (!confirm('Сигурен ли си? Всички тренировки ще бъдат изтрити.')) return;
+    localStorage.removeItem('piano_sessions');
+    feedExpanded = false;
+    renderStreak();
+    renderFeed();
+  }
+
+  // ── Settings ──────────────────────────────────────────────────────────────
+  function refreshApiUI() {
+    const hasKey = !!localStorage.getItem('anthropic_key');
+    document.getElementById('apiConnected').classList.toggle('show', hasKey);
+    document.getElementById('apiToggle').classList.toggle('hidden', hasKey);
+    document.getElementById('apiEntry').classList.remove('show');
+  }
+
+  function showApiEntry() {
+    const stored = localStorage.getItem('anthropic_key');
+    if (stored) document.getElementById('apiKeyInput').value = stored;
+    document.getElementById('apiEntry').classList.add('show');
+    document.getElementById('apiConnected').classList.remove('show');
+    document.getElementById('apiToggle').classList.add('hidden');
+    document.getElementById('apiKeyInput').focus();
+  }
+
+  function saveApiKey() {
+    const v = document.getElementById('apiKeyInput').value.trim();
+    if (!v) { toast('Въведи API ключ!'); return; }
+    localStorage.setItem('anthropic_key', v);
+    refreshApiUI();
+  }
+
+  // ── Form ──────────────────────────────────────────────────────────────────
+  function resetForm() {
+    document.getElementById('practiceWhat').value = '';
+    document.getElementById('difficulty').value   = '';
+    document.querySelectorAll('#durGroup .opt-btn').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('#moodGroup .mood-btn').forEach(b => b.classList.remove('on'));
+    selDur = selMood = null;
+  }
+
+  function saveSession() {
+    const what = document.getElementById('practiceWhat').value.trim();
+    if (!what)    { toast('✏ Напиши какво си тренирал!');        return; }
+    if (!selDur)  { toast('⏱ Избери времетраене!');              return; }
+    if (!selMood) { toast('🎯 Избери как беше тренировката!');   return; }
+
+    const session = {
+      id:         Date.now(),
+      what,
+      duration:   selDur,
+      mood:       selMood,
+      difficulty: document.getElementById('difficulty').value.trim() || null,
+      date:       new Date().toISOString()
+    };
+
+    const list = getSessions();
+    list.unshift(session);
+    localStorage.setItem('piano_sessions', JSON.stringify(list));
+
+    feedExpanded = false;
+    renderStreak();
+    renderFeed();
+    resetForm();
+    toast('✅ Тренировката е записана!');
+    callCoach(session);
+  }
+
+  // ── AI Coach ──────────────────────────────────────────────────────────────
+  async function callCoach(session) {
+    const card = document.getElementById('coachCard');
+    const body = document.getElementById('coachBody');
+    card.classList.add('show');
+    body.innerHTML = '<div class="loading-row"><div class="spinner"></div>Треньорът мисли…</div>';
+
+    const key = (localStorage.getItem('anthropic_key') || '').trim();
+    if (!key || !key.startsWith('sk-ant-')) {
+      body.innerHTML = `<span style="color:var(--dim)">Добави Anthropic API ключ горе (⚙ API ключ за AI треньор), за да получиш треньорски съвет! 🏆</span>`;
+      return;
+    }
+
+    const diffLine = session.difficulty
+      ? `What did NOT work yet: "${session.difficulty}"`
+      : 'No specific difficulty mentioned.';
+
+    const userPrompt =
+`You are an energetic, encouraging sports coach — think football/soccer coach vibes — helping a 15-year-old Bulgarian football player named Ангел who also practices piano. He lives in Bergen, Norway.
+
+Always address him by name — Ангел — at least once in your response.
+
+He just finished a piano session:
+• Practiced: ${session.what}
+• Duration: ${session.duration}
+• Mood after: ${session.mood}
+• ${diffLine}
+
+Write a short motivating coaching tip (3–4 sentences) in Bulgarian.
+Tone: direct, warm, like a football coach in the locker room after training — not a music teacher.
+Draw a parallel to football/sports training if it fits naturally.
+Focus on what he can do next to level up. End with a punchy one-liner.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key':                                 key,
+          'anthropic-version':                         '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+          'content-type':                              'application/json'
+        },
+        body: JSON.stringify({
+          model:      'claude-sonnet-4-6',
+          max_tokens: 320,
+          messages:   [{ role: 'user', content: userPrompt }]
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error?.message || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const txt  = data.content?.[0]?.text ?? '';
+      body.innerHTML = `<span>${esc(txt).replace(/\n/g, '<br>')}</span>`;
+    } catch (err) {
+      body.innerHTML = `<span style="color:var(--dim)">Треньорът не е на линия: ${esc(err.message)}</span>`;
+    }
+  }
+
+  // ── Boot — runs last, after every declaration above is initialized ────────
+  renderStreak();
+  renderFeed();
+  refreshApiUI();
+
+  document.getElementById('durGroup').addEventListener('click', function(e) {
+    const b = e.target.closest('.opt-btn');
+    if (!b) return;
+    document.querySelectorAll('#durGroup .opt-btn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    selDur = b.dataset.v;
+  });
+
+  document.getElementById('moodGroup').addEventListener('click', function(e) {
+    const b = e.target.closest('.mood-btn');
+    if (!b) return;
+    document.querySelectorAll('#moodGroup .mood-btn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    selMood = b.dataset.v;
+  });
+</script>
+</body>
+</html>
